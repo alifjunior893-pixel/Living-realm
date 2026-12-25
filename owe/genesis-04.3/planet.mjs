@@ -1,0 +1,6 @@
+import {createHash} from 'node:crypto';
+export function planet(seed){if(typeof seed!=='string'||!seed.trim())throw Error('Invalid seed');return {id:createHash('sha256').update(JSON.stringify(['genesis-planet-v1',seed])).digest('hex'),seed,radiusKm:6371,rows:90,cols:180,schema:1};}
+export function cell(p,r,c){if(!Number.isInteger(r)||r<0||r>=p.rows||!Number.isInteger(c))throw Error('Invalid cell');c=((c%p.cols)+p.cols)%p.cols;const lat=-90+(r+.5)*180/p.rows,lon=-180+(c+.5)*360/p.cols;const a=lat*Math.PI/180,b=lon*Math.PI/180;return {id:`${r}:${c}`,r,c,lat,lon,xyz:[Math.cos(a)*Math.cos(b),Math.cos(a)*Math.sin(b),Math.sin(a)],areaKm2:p.radiusKm**2*(2*Math.PI/p.cols)*(Math.sin((lat+90/p.rows)*Math.PI/180)-Math.sin((lat-90/p.rows)*Math.PI/180))};}
+export function locate(p,lat,lon){if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90)throw Error('Invalid coordinate');return cell(p,Math.min(p.rows-1,Math.floor((lat+90)/180*p.rows)),Math.floor((((lon+180)%360+360)%360)/360*p.cols));}
+export function neighbors(p,r,c){const x=cell(p,r,c);return [cell(p,r,x.c-1),cell(p,r,x.c+1),...(r>0?[cell(p,r-1,x.c)]:[]),...(r<p.rows-1?[cell(p,r+1,x.c)]:[])];}
+export function distance(p,a,b){const dot=a.xyz.reduce((s,v,i)=>s+v*b.xyz[i],0);return p.radiusKm*Math.acos(Math.max(-1,Math.min(1,dot)));}
