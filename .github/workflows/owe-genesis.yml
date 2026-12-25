@@ -1,0 +1,28 @@
+name: OWE Genesis validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'owe/genesis-04.3/**'
+      - '.github/workflows/owe-genesis.yml'
+permissions:
+  contents: read
+jobs:
+  ecology:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run twenty 1000-year seed simulations
+        shell: bash
+        run: |
+          set -o pipefail
+          node owe/genesis-04.3/test.mjs | tee genesis-results.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genesis-results
+          path: genesis-results.jsonl
