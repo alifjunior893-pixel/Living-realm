@@ -1,0 +1,1 @@
+import {simulate} from './model.mjs';import assert from 'node:assert/strict';for(let i=0;i<20;i++){let seed='Genesis-'+String.fromCharCode(65+i),w=simulate(seed);for(let x of w.cells)for(let p of x.life)assert(Number.isFinite(p.count)&&p.count>=0&&p.count<=p.capacity+1e-6);console.log(JSON.stringify({seed,counts:w.ecologyHistory.at(-1).counts,extinct:w.extinct}));}
